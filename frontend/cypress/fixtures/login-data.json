@@ -1,0 +1,18 @@
+{
+  "validUser": {
+    "username": "testuser",
+    "password": "Test123456"
+  },
+  "invalidCredentials": {
+    "username": "testuser",
+    "password": "WrongPass123"
+  },
+  "invalidUsername": {
+    "username": "ab",
+    "password": "Test123456"
+  },
+  "emptyFields": {
+    "username": "",
+    "password": ""
+  }
+}

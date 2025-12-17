@@ -1,0 +1,66 @@
+name: Cypress E2E Full Stack
+
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  cypress-run:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # --- 1. CHUẨN BỊ BACKEND ---
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Build Backend (Skip Tests)
+        working-directory: backend
+        run: mvn clean package -DskipTests
+
+      - name: Start Backend (Background)
+        working-directory: backend
+        run: |
+          nohup java -jar target/*.jar > backend.log 2>&1 &
+
+      # --- SỬA Ở ĐÂY: Bỏ --fail để qua mặt Spring Security ---
+      - name: Wait for Backend to start
+        id: wait-for-backend
+        run: |
+          echo "Waiting for Backend at port 8081..."
+          # Đợi tối đa 120s, chấp nhận mọi phản hồi từ server (kể cả 401)
+          timeout 120s bash -c 'until curl --output /dev/null --silent --head http://localhost:8081; do sleep 2; done'
+          echo "Backend is Online!"
+
+      - name: Print Backend Logs (If failed)
+        if: failure() && steps.wait-for-backend.outcome == 'failure'
+        working-directory: backend
+        run: cat backend.log
+
+      # --- 2. CHUẨN BỊ FRONTEND & CHẠY TEST ---
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install Frontend Dependencies
+        working-directory: frontend
+        run: npm install
+
+      - name: Run Cypress
+        uses: cypress-io/github-action@v6
+        with:
+          working-directory: frontend
+          start: npm start
+          wait-on: 'http://localhost:3000'
+          browser: chrome
+        env:
+          REACT_APP_API_URL: http://localhost:8081
+

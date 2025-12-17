@@ -1,0 +1,16 @@
+# Node
+node_modules/
+dist/
+build/
+
+# Java / Spring Boot
+target/
+out/
+
+# Environment
+.env
+*.log
+
+# Cypress output
+cypress/videos/
+cypress/screenshots/

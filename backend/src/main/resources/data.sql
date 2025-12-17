@@ -1,0 +1,2 @@
+-- Seeding data will be handled by Java code instead
+-- INSERT statement commented out - tables are created by Hibernate DDL auto

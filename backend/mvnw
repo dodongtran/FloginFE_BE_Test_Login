@@ -1,0 +1,22 @@
+
+
+
+#!/bin/sh
+# Lightweight mvnw wrapper: if .mvn/wrapper/maven-wrapper.jar exists use it,
+# otherwise fall back to system 'mvn'.
+
+BASEDIR=$(cd "$(dirname "$0")" && pwd)
+WRAPPER_JAR="$BASEDIR/.mvn/wrapper/maven-wrapper.jar"
+
+if [ -f "$WRAPPER_JAR" ]; then
+  exec java -jar "$WRAPPER_JAR" "$@"
+else
+  echo "maven-wrapper.jar not found, falling back to system 'mvn'"
+  if command -v mvn >/dev/null 2>&1; then
+    exec mvn "$@"
+  else
+    echo "ERROR: 'mvn' not found and maven-wrapper.jar missing. Install Maven or add wrapper files to .mvn/wrapper"
+    exit 1
+  fi
+fi
+
